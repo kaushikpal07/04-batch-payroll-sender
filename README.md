@@ -1,35 +1,30 @@
-# 04. Batch Payroll Sender
+# Batch Payroll Sender
 
-> **Status:** Incomplete / Starter Project (Intentional TODOs for developers to complete)  
-> **Network:** Stellar Testnet (`https://horizon-testnet.stellar.org`)  
-> **Faucet:** `https://friendbot.stellar.org?addr=<PUBLIC_KEY>`
+A CLI utility that reads a CSV file of recipient Stellar addresses and XLM amounts, validates every row, chunks operations into batches of up to 100 operations per transaction, handles unfunded destination accounts, and saves a JSON receipt.
 
-## Overview
-CLI tool that reads a CSV file of employee wallets and XLM amounts and dispatches them in batched Stellar transactions.
+## Features
+- Strictly validates every Stellar Ed25519 address and positive numeric amount before submitting any transaction
+- Chunks large payrolls into Stellar-compliant transactions of at most 100 operations each
+- Checks Horizon account existence and automatically uses `createAccount` for unfunded destinations (HTTP `404`)
+- Supports safe `--dry-run` mode to validate CSVs and preview totals without signing
+- Writes batch transaction hashes and timestamps to `payroll_receipt.json`
 
 ## Project Structure
-- `payroll.js`
-- `sample_payroll.csv`
-- `package.json`
+- `payroll.js` — CSV parser, validator, chunker, and Stellar transaction submitter
+- `sample_payroll.csv` — Example payroll input file
+- `package.json` — Project dependencies
 
 ## Setup & Run
 ```bash
 npm install
-node payroll.js
+node payroll.js --dry-run
 ```
 
-## Incomplete Parts / Known Issues (Developer Tasks)
-Please inspect the codebase and resolve the following items to complete this project:
+To submit on Stellar Testnet:
+```powershell
+$env:SOURCE_SECRET="S..."
+node payroll.js sample_payroll.csv
+```
 
-1. **Validate CSV rows** — `payroll.js`
-   - Reject invalid Ed25519 keys, negative/zero amounts, and malformed CSV lines.
-2. **Implement 100-op chunking** — `payroll.js`
-   - Split large payroll files into transactions of at most 100 operations each.
-3. **Handle unfunded destination accounts** — `payroll.js`
-   - Check account existence on Horizon and fall back to `createAccount` when needed.
-4. **Loop through all rows & write receipt JSON** — `payroll.js`
-   - Currently only `rows[0]` is added to the transaction builder.
-
-## Optional Stretch Goals
-- Support non-native assets like USDC
-- Add `--dry-run` and total XLM cost summary
+## Network
+- **Horizon:** `https://horizon-testnet.stellar.org`
