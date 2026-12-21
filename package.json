@@ -1,6 +1,6 @@
 {
   "name": "batch-payroll-sender",
-  "version": "0.1.0-incomplete",
+  "version": "1.0.0",
   "description": "Multi-operation Stellar batch XLM payroll sender",
   "main": "server.js",
   "scripts": {
